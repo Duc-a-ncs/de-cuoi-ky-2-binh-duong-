@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề kiểm tra cuối học kỳ 2 - Toán 12 (Mã đề 5105)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MathJax for rendering LaTeX -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; color: #1f2937; }
+        .question-card { background: white; border-radius: 0.5rem; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1); border: 1px solid #e5e7eb; }
+        .solution-box { display: none; background-color: #f0fdf4; border-left: 4px solid #22c55e; padding: 1rem; margin-top: 1rem; border-radius: 0.25rem; }
+        .radio-custom:checked + label { color: #2563eb; font-weight: 600; }
+        .correct-bg { background-color: #dcfce7 !important; border-color: #22c55e !important; }
+        .wrong-bg { background-color: #fee2e2 !important; border-color: #ef4444 !important; }
+        .status-badge { display: none; padding: 0.25rem 0.75rem; border-radius: 9999px; font-weight: bold; font-size: 0.875rem; margin-left: 1rem; }
+        
+        /* Custom SVG graph styling */
+        .svg-chart path.curve { stroke: #3b82f6; stroke-width: 2; fill: none; }
+        .svg-chart path.area { fill: url(#diagonalHatch); opacity: 0.5; }
+        .svg-chart line.axis { stroke: #000; stroke-width: 1.5; }
+        .svg-chart line.dashed { stroke: #9ca3af; stroke-width: 1; stroke-dasharray: 4,4; }
+        .svg-chart text { font-family: serif; font-size: 14px; fill: #000; }
+        
+        /* True/False Table styling */
+        .tf-table th, .tf-table td { border: 1px solid #e5e7eb; padding: 0.75rem; text-align: center; }
+        .tf-table td.text-left { text-align: left; }
+    </style>
+</head>
+<body class="pb-24">
+
+<div class="max-w-4xl mx-auto mt-8 px-4">
+    <!-- Header -->
+    <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200 mb-8 text-center">
+        <h1 class="text-xl font-bold uppercase mb-2">Sở Giáo Dục Và Đào Tạo Bình Dương</h1>
+        <h2 class="text-2xl font-bold text-blue-700 mb-4">ĐỀ KIỂM TRA CUỐI HỌC KỲ II - LỚP 12</h2>
+        <p class="text-lg font-semibold mb-2">Môn: TOÁN</p>
+        <p class="text-gray-600">Thời gian làm bài: 90 phút, không kể thời gian phát đề</p>
+        <div class="mt-4 inline-block bg-blue-100 text-blue-800 font-bold py-2 px-6 rounded-full text-lg border border-blue-200">
+            MÃ ĐỀ: 5105
+        </div>
+        
+        <div class="mt-6 text-left border-t pt-4">
+            <p><strong>Họ, tên thí sinh:</strong> <input type="text" class="border-b border-gray-400 outline-none px-2 w-64"></p>
+            <p class="mt-2"><strong>Số báo danh:</strong> <input type="text" class="border-b border-gray-400 outline-none px-2 w-48"></p>
+        </div>
+    </div>
+
+    <!-- Final Score Display (Hidden initially) -->
+    <div id="score-display" class="hidden bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6 rounded-lg shadow-lg mb-8 text-center sticky top-4 z-50">
+        <h2 class="text-3xl font-bold mb-2">Kết quả bài làm</h2>
+        <div class="text-5xl font-black mb-2"><span id="total-score">0</span> / 10</div>
+        <p class="text-lg opacity-90">Kéo xuống để xem đáp án và lời giải chi tiết.</p>
+    </div>
+
+    <!-- Quiz Form -->
+    <form id="quiz-form" onsubmit="event.preventDefault(); submitQuiz();">
+        
+        <!-- PHẦN I -->
+        <div class="mb-8">
+            <h3 class="text-xl font-bold text-blue-800 uppercase mb-4 border-b-2 border-blue-800 pb-2">Phần I. Câu trắc nghiệm nhiều phương án lựa chọn</h3>
+            <p class="text-gray-600 mb-4 italic">Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án. (0,25 điểm/câu)</p>
+            <div id="part1-container"></div>
+        </div>
+
+        <!-- PHẦN II -->
+        <div class="mb-8">
+            <h3 class="text-xl font-bold text-blue-800 uppercase mb-4 border-b-2 border-blue-800 pb-2">Phần II. Câu trắc nghiệm đúng sai</h3>
+            <p class="text-gray-600 mb-4 italic">Thí sinh trả lời từ câu 1 đến câu 4. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.<br>
+            (Đúng 1 ý: 0,1đ; Đúng 2 ý: 0,25đ; Đúng 3 ý: 0,5đ; Đúng 4 ý: 1,0đ)</p>
+            <div id="part2-container"></div>
+        </div>
+
+        <!-- PHẦN III -->
+        <div class="mb-8">
+            <h3 class="text-xl font-bold text-blue-800 uppercase mb-4 border-b-2 border-blue-800 pb-2">Phần III. Câu trắc nghiệm trả lời ngắn</h3>
+            <p class="text-gray-600 mb-4 italic">Thí sinh trả lời từ câu 1 đến câu 6. (0,5 điểm/câu)</p>
+            <div id="part3-container"></div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-center mt-10 mb-20">
+            <button type="submit" id="submit-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-12 rounded-full shadow-lg text-xl transition transform hover:scale-105">
+                KẾT THÚC BÀI LÀM
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+// ================= DATA STRUCTURE =================
+const quizData = {
+    part1: [
+        {
+            id: 1, text: "Trong không gian Oxyz, đường thẳng $d: \\begin{cases}x=2-t\\\\ y=1+2t\\\\ z=3+t\\end{cases}$ có một vectơ chỉ phương là:",
+            options: ["$\\vec{u}=(-1;2;3)$", "$\\vec{u}=(2;1;1)$", "$\\vec{u}=(-1;2;1)$", "$\\vec{u}=(2;1;3)$"],
+            correct: 2, 
+            solution: "Vectơ chỉ phương của đường thẳng $d$ có tọa độ là các hệ số của $t$. Ta có $\\vec{u}=(-1; 2; 1)$. Chọn C."
+        },
+        {
+            id: 2, text: "Hàm số nào sau đây là họ các nguyên hàm của hàm số $f(x)=(x-1)^{2}$, (với C là hằng số)",
+            options: ["$F(x)=x^{3}-x^{2}+x+C$", "$F(x)=\\frac{x^{3}}{3}+x^{2}+x+C$", "$F(x)=\\frac{x^{3}}{3}-x^{2}+x+C$", "$F(x)=x^{3}+x^{2}+x+C$"],
+            correct: 2,
+            solution: "Ta có $\\int (x-1)^2 dx = \\int (x^2 - 2x + 1) dx = \\frac{x^3}{3} - x^2 + x + C$. Chọn C."
+        },
+        {
+            id: 3, text: "Trong không gian Oxyz, cho hai điểm $M(1;0;1)$ và $N(3;2;-1)$. Đường thẳng MN có phương trình tham số là:",
+            options: ["$\\begin{cases}x=1+t\\\\ y=t\\\\ z=1+t\\end{cases}$", "$\\begin{cases}x=1-t\\\\ y=t\\\\ z=1+t\\end{cases}$", "$\\begin{cases}x=1+2t\\\\ y=2t\\\\ z=1+t\\end{cases}$", "$\\begin{cases}x=1+t\\\\ y=t\\\\ z=1-t\\end{cases}$"],
+            correct: 3,
+            solution: "Ta có $\\vec{MN} = (2; 2; -2) = 2(1; 1; -1)$. Đường thẳng MN đi qua $M(1;0;1)$ và có VTCP $\\vec{u} = (1; 1; -1)$ nên có phương trình $\\begin{cases}x=1+t\\\\ y=t\\\\ z=1-t\\end{cases}$. Chọn D."
+        },
+        {
+            id: 4, text: "Cho hai biến cố A và B, biết $P(A)=0,6$, $P(B)=0,7$, $P(A\\cap B)=0,3$. Tính $P(A|B)$.",
+            options: ["$\\frac{3}{7}$", "$\\frac{3}{6}$", "$\\frac{7}{6}$", "$\\frac{6}{7}$"],
+            correct: 0,
+            solution: "Theo công thức xác suất có điều kiện: $P(A|B) = \\frac{P(A\\cap B)}{P(B)} = \\frac{0,3}{0,7} = \\frac{3}{7}$. Chọn A."
+        },
+        {
+            id: 5, text: "Cho hai biến cố A và B, với $P(A)=0,8$, $P(B)=0,5$, $P(A\\cap\\overline{B})=0,55$. Tính $P(A|B)$.",
+            options: ["0,5", "0,1", "0,35", "0,15"],
+            correct: 0,
+            solution: "Ta có $P(A) = P(A\\cap B) + P(A\\cap\\overline{B}) \\Rightarrow P(A\\cap B) = P(A) - P(A\\cap\\overline{B}) = 0,8 - 0,55 = 0,25$.<br>Khi đó $P(A|B) = \\frac{P(A\\cap B)}{P(B)} = \\frac{0,25}{0,5} = 0,5$. Chọn A."
+        },
+        {
+            id: 6, text: "Cho hàm số $y=f(x)$ là một nguyên hàm của hàm số $y=x^{3}$. Phát biểu nào sau đây là đúng?",
+            options: ["$f(x)=3x^{2}$", "$f(x)=4x^{3}$", "$f(x)=-\\frac{x^{4}}{4}$", "$f(x)=\\frac{x^{4}}{4}$"],
+            correct: 3,
+            solution: "Theo định nghĩa nguyên hàm, $f(x) = \\int x^3 dx = \\frac{x^4}{4} + C$. Chọn hằng số $C=0$ ta được đáp án D. Chọn D."
+        },
+        {
+            id: 7, text: "Trong không gian Oxyz, cho mặt phẳng (P): $3x-z+2=0$. Vectơ nào dưới đây là một vectơ pháp tuyến của (P)?",
+            options: ["$\\vec{n}_{2}=(3;0;-1)$", "$\\vec{n}_{3}=(3;-1;0)$", "$\\vec{n}_{1}=(3;-1;2)$", "$\\vec{n}_{4}=(-1;0;-1)$"],
+            correct: 0,
+            solution: "Phương trình mặt phẳng $Ax+By+Cz+D=0$ có VTPT là $\\vec{n} = (A; B; C)$. Ở đây $y$ khuyết nên $B=0$. VTPT là $(3; 0; -1)$. Chọn A."
+        },
+        {
+            id: 8, text: "Với C là hằng số, họ các nguyên hàm của hàm số $f(x)=2^{x}+1$ là:",
+            options: ["$F(x)=2^{x}+x+C$", "$F(x)=\\frac{2^{x}}{\\ln 2}+x+C$", "$F(x)=2^{x}\\ln 2+x+C$", "$F(x)=\\frac{\\ln 2}{2^{x}}+x+C$"],
+            correct: 1,
+            solution: "Ta có $\\int (2^x + 1) dx = \\frac{2^x}{\\ln 2} + x + C$. Chọn B."
+        },
+        {
+            id: 9, text: "Với C là hằng số, $\\int \\left(\\sin\\frac{x}{2} + \\cos\\frac{x}{2}\\right)^{2} dx$ bằng:",
+            options: ["$(-\\cos\\frac{x}{2} + \\sin\\frac{x}{2})^{2}+C$", "$x + \\cos x + C$", "$x - \\cos x + C$", "$\\frac{1}{3}\\left(\\sin\\frac{x}{2} + \\cos\\frac{x}{2}\\right)^{3}+C$"],
+            correct: 2,
+            solution: "Ta có $\\left(\\sin\\frac{x}{2} + \\cos\\frac{x}{2}\\right)^2 = \\sin^2\\frac{x}{2} + \\cos^2\\frac{x}{2} + 2\\sin\\frac{x}{2}\\cos\\frac{x}{2} = 1 + \\sin x$.<br>Do đó, $\\int (1 + \\sin x) dx = x - \\cos x + C$. Chọn C."
+        },
+        {
+            id: 10, text: "Cho hai biến cố A và B là hai biến cố độc lập, biết $P(A)=0,2$ và $P(B)=0,25$. Tính $P(A|B)$.",
+            options: ["0,25", "0,8", "0,2", "1,25"],
+            correct: 2,
+            solution: "Vì A và B độc lập nên xác suất xảy ra A không phụ thuộc vào B. Do đó $P(A|B) = P(A) = 0,2$. Chọn C."
+        },
+        {
+            id: 11, text: "Với C là hằng số, họ các nguyên hàm của hàm số $f(x)=x^{2}+\\frac{2}{x^{2}}$ là:",
+            options: ["$\\int f(x)dx=\\frac{x^{3}}{3}+\\frac{2}{x}+C$", "$\\int f(x)dx=\\frac{x^{3}}{3}-\\frac{1}{x}+C$", "$\\int f(x)dx=\\frac{x^{3}}{3}-\\frac{2}{x}+C$", "$\\int f(x)dx=\\frac{x^{3}}{3}+\\frac{1}{x}+C$"],
+            correct: 2,
+            solution: "Ta có $\\int \\left(x^2 + \\frac{2}{x^2}\\right) dx = \\int x^2 dx + 2\\int x^{-2} dx = \\frac{x^3}{3} + 2\\left(\\frac{x^{-1}}{-1}\\right) + C = \\frac{x^3}{3} - \\frac{2}{x} + C$. Chọn C."
+        },
+        {
+            id: 12, text: "Nếu $\\int_{1}^{2}f(x)dx = -2$ và $\\int_{2}^{3}f(x)dx = 1$ thì $\\int_{1}^{3}f(x)dx$ bằng",
+            options: ["1", "-3", "3", "-1"],
+            correct: 3,
+            solution: "Theo tính chất tích phân: $\\int_{1}^{3}f(x)dx = \\int_{1}^{2}f(x)dx + \\int_{2}^{3}f(x)dx = -2 + 1 = -1$. Chọn D."
+        }
+    ],
+    part2: [
+        {
+            id: 1,
+            text: "Trong không gian Oxyz, cho hai điểm $A(-2;2;-2)$; $B(3;-3;3)$. Điểm M trong không gian thỏa mãn $\\frac{MA}{MB}=\\frac{2}{3}$.",
+            items: [
+                { id: "a", text: "a) $\\frac{MA}{MB}=\\frac{2}{3} \\Leftrightarrow 9MA^{2}=4MB^{2}$.", correct: "D" },
+                { id: "b", text: "b) Gọi $M(x;y;z)$, ta có: $9\\sqrt{(x+2)^{2}+(y-2)^{2}+(z+2)^{2}}=4\\sqrt{(x-3)^{2}+(y+3)^{2}+(z-3)^{2}}$.", correct: "S" },
+                { id: "c", text: "c) M thuộc mặt cầu tâm $I(-6;6;-6)$, bán kính $R=108$.", correct: "S" },
+                { id: "d", text: "d) Khoảng cách OM lớn nhất là $12\\sqrt{3}$.", correct: "D" }
+            ],
+            solution: "Phân tích chi tiết:<br>a) Từ $\\frac{MA}{MB}=\\frac{2}{3} \\Rightarrow 3MA = 2MB \\Rightarrow 9MA^2 = 4MB^2$. Mệnh đề (a) Đúng.<br>b) Chuyển sang biểu thức căn: $3\\sqrt{...} = 2\\sqrt{...}$, trong khi đề cho $9\\sqrt{...} = 4\\sqrt{...}$ là sai. Mệnh đề (b) Sai.<br>c) Gọi $M(x;y;z)$. Ta có $9[(x+2)^2+(y-2)^2+(z+2)^2] = 4[(x-3)^2+(y+3)^2+(z-3)^2]$. Rút gọn ta được phương trình mặt cầu: $x^2+y^2+z^2+12x-12y+12z=0$.<br>Mặt cầu có tâm $I(-6; 6; -6)$, bán kính $R = \\sqrt{(-6)^2+6^2+(-6)^2 - 0} = \\sqrt{108} = 6\\sqrt{3}$. Mệnh đề (c) ghi $R=108$ là Sai.<br>d) $OM_{max} = OI + R = \\sqrt{36+36+36} + 6\\sqrt{3} = 6\\sqrt{3} + 6\\sqrt{3} = 12\\sqrt{3}$. Mệnh đề (d) Đúng.<br>=> ĐÁP ÁN: Đ - S - S - Đ."
+        },
+        {
+            id: 2,
+            text: "Một xe ô tô đang chạy với vận tốc $72 \\text{ km/h}$ thì người lái xe bất ngờ phát hiện chướng ngại vật trên đường cách đó 30 m. Người lái xe mất một giây để phản ứng, sau đó đạp phanh khẩn cấp. Kể từ thời điểm bắt đầu đạp phanh, ô tô chuyển động chậm dần đều với vận tốc $v(t)=-10t+20 \\text{ (m/s)}$, $t\\ge0$ trong đó t là thời gian tính bằng giây kể từ lúc đạp phanh. Gọi $s(t)$ là quãng đường xe ô tô đi được (tính bằng m) trong thời gian t (giây) kể từ lúc đạp phanh.",
+            items: [
+                { id: "a", text: "a) Quãng đường $s(t)$ mà xe ô tô đi được trong thời gian t (giây) là một nguyên hàm của hàm số $v(t)$.", correct: "D" },
+                { id: "b", text: "b) $s(t)=-5t^{2}+20t$.", correct: "D" },
+                { id: "c", text: "c) Thời gian kể từ lúc đạp phanh đến khi xe ô tô dừng hẳn là 4 giây.", correct: "S" },
+                { id: "d", text: "d) Ô tô va chạm với chướng ngại vật.", correct: "D" }
+            ],
+            solution: "Phân tích:<br>Vận tốc ban đầu $v_0 = 72 \\text{ km/h} = 20 \\text{ m/s}$.<br>a) Theo vật lý, $s'(t) = v(t)$ nên $s(t)$ là một nguyên hàm của $v(t)$. (Đúng)<br>b) $s(t) = \\int (-10t + 20)dt = -5t^2 + 20t + C$. Tại $t=0, s=0 \\Rightarrow C=0$. Vậy $s(t) = -5t^2 + 20t$. (Đúng)<br>c) Xe dừng hẳn khi $v(t) = 0 \\Rightarrow -10t + 20 = 0 \\Rightarrow t = 2$ (giây). Đề cho 4 giây là Sai.<br>d) Quãng đường xe đi trong 1s phản ứng: $s_1 = v_0 \\times 1 = 20 \\times 1 = 20$ (m).<br>Quãng đường từ lúc phanh đến khi dừng ($t=2$): $s_2 = s(2) = -5(2^2) + 20(2) = 20$ (m).<br>Tổng quãng đường: $20 + 20 = 40$ (m) $> 30$ (m). Do đó xe đâm vào chướng ngại vật. (Đúng).<br>=> ĐÁP ÁN: Đ - Đ - S - Đ."
+        },
+        {
+            id: 3,
+            text: "Theo dữ liệu thu thập được, 2% các sao trong thiên hà có thể phát nổ thành siêu tân tinh. Tuy nhiên, nếu một sao là sao khổng lồ đỏ thì xác suất phát nổ là 10%. Nếu không phải là sao khổng lồ đỏ thì xác suất phát nổ chỉ là 1%.<br>Kí hiệu: R: \"Sao là sao khổng lồ đỏ\", $\\overline{R}$: \"Sao không phải là sao khổng lồ đỏ\".<br>S: \"Sao phát nổ thành siêu tân tinh\".",
+            items: [
+                { id: "a", text: "a) $P(S)=0,02$", correct: "D" },
+                { id: "b", text: "b) Xác suất sao phát nổ thành siêu tân tinh nếu là sao khổng lồ đỏ là $P(S|R)=0,10$.", correct: "D" },
+                { id: "c", text: "c) Xác suất sao phát nổ nếu không phải sao khổng lồ đỏ là $P(\\overline{R}|S)=0,01$.", correct: "S" },
+                { id: "d", text: "d) Xác suất sao phát nổ thành siêu tân tinh thực sự là sao khổng lồ đỏ là: $P(R|S)\\approx 55,6\\%$", correct: "D" }
+            ],
+            solution: "Phân tích:<br>Từ giả thiết: $P(S) = 0,02$; $P(S|R) = 0,10$; $P(S|\\overline{R}) = 0,01$.<br>a) $P(S) = 0,02$ (Đúng).<br>b) Dịch từ câu \"nếu là sao khổng lồ đỏ thì xác suất phát nổ là 10%\" chính là $P(S|R) = 0,10$. (Đúng).<br>c) Câu \"Xác suất sao phát nổ nếu không phải sao khổng lồ đỏ\" phải kí hiệu là $P(S|\\overline{R}) = 0,01$. Đề ghi $P(\\overline{R}|S)$ là Sai kí hiệu.<br>d) Áp dụng công thức xác suất toàn phần: $P(S) = P(R)P(S|R) + P(\\overline{R})P(S|\\overline{R})$.<br>$\\Rightarrow 0,02 = P(R)\\times 0,10 + (1-P(R))\\times 0,01 \\Rightarrow 0,02 = 0,09P(R) + 0,01 \\Rightarrow P(R) = \\frac{1}{9}$.<br>Tính $P(R|S) = \\frac{P(R)P(S|R)}{P(S)} = \\frac{\\frac{1}{9} \\times 0,10}{0,02} = \\frac{10}{18} \\approx 55,56\\%$. (Đúng).<br>=> ĐÁP ÁN: Đ - Đ - S - Đ."
+        },
+        {
+            id: 4,
+            text: "Gọi D là hình phẳng giới hạn bởi các đồ thị hàm số $y=\\sqrt{x}$, $y=\\frac{1}{2}\\sqrt{x}$ và hai đường thẳng $x=0$, $x=4$.",
+            items: [
+                { id: "a", text: "a) Gọi $V_{1}$ là thể tích khối tròn xoay tạo ra khi quay hình phẳng giới hạn bởi $y=0, y=\\sqrt{x}, x=0, x=4$ quanh trục Ox. Khi đó $V_{1}=\\pi\\int_{0}^{4}xdx$.", correct: "D" },
+                { id: "b", text: "b) Gọi $V_{2}$ là thể tích khối tròn xoay tạo ra khi quay hình phẳng giới hạn bởi $y=0, y=\\frac{1}{2}\\sqrt{x}, x=0, x=4$ quanh trục Ox. Khi đó $V_{2}=\\pi\\int_{0}^{4}\\frac{1}{2}xdx$.", correct: "S" },
+                { id: "c", text: "c) $\\frac{V_{2}}{V_{1}}=\\frac{1}{2}$", correct: "S" },
+                { id: "d", text: "d) Một vật thể được tạo thành khi quay hình phẳng D quanh trục Ox. Thể tích của vật thể đó là $18,8 (cm^{3})$ (kết quả làm tròn đến hàng phần chục).", correct: "D" }
+            ],
+            solution: "Phân tích:<br>a) $V_1 = \\pi \\int_0^4 (\\sqrt{x})^2 dx = \\pi \\int_0^4 x dx$. (Đúng)<br>b) $V_2 = \\pi \\int_0^4 (\\frac{1}{2}\\sqrt{x})^2 dx = \\pi \\int_0^4 \\frac{1}{4}x dx$. Đề ghi là $\\frac{1}{2}x$ là Sai.<br>c) Tính $V_1 = \\pi[\\frac{x^2}{2}]_0^4 = 8\\pi$. $V_2 = \\pi[\\frac{x^2}{8}]_0^4 = 2\\pi$. Tỉ số $\\frac{V_2}{V_1} = \\frac{2\\pi}{8\\pi} = \\frac{1}{4}$. Đề ghi $\\frac{1}{2}$ là Sai.<br>d) Thể tích vật thể $V = V_1 - V_2 = 8\\pi - 2\\pi = 6\\pi \\approx 18,849 \\approx 18,8$. (Đúng).<br>=> ĐÁP ÁN: Đ - S - S - Đ."
+        }
+    ],
+    part3: [
+        {
+            id: 1, 
+            text: "Một cần cẩu đang nâng một thanh thép dài 5m. Nếu xét trong hệ trục Oxyz (đơn vị m), thanh thép nằm trên đường thẳng: $\\begin{cases}x=5+2t\\\\ y=-3+t\\\\ z=4-t\\end{cases}$. Hỏi tại thời điểm một đầu của thanh thép chạm mặt sàn (mp Oxy) thì đầu còn lại ở độ cao bao nhiêu? (kết quả làm tròn phần trăm)",
+            correct: ["2.04", "2,04"],
+            solution: "Đầu chạm mặt sàn (Oxy) ứng với $z=0 \\Rightarrow 4-t=0 \\Rightarrow t=4$. Điểm này là $A(13; 1; 0)$.<br>Đầu còn lại là $B(5+2t; -3+t; 4-t)$ thuộc đường thẳng.<br>Khoảng cách $AB=5 \\Rightarrow (5+2t-13)^2 + (-3+t-1)^2 + (4-t-0)^2 = 25$.<br>$\\Rightarrow (2t-8)^2 + (t-4)^2 + (4-t)^2 = 25 \\Rightarrow 6(t-4)^2 = 25 \\Rightarrow (t-4)^2 = \\frac{25}{6}$.<br>Cao độ của $B$ là $|z_B| = |4-t| = \\sqrt{\\frac{25}{6}} = \\frac{5}{\\sqrt{6}} \\approx 2,04$ m. Đáp án: 2,04."
+        },
+        {
+            id: 2,
+            text: `Một cánh buồm được mô tả giống như hình vẽ bên dưới, tính diện tích cánh buồm. (Kết quả làm tròn đến hàng phần trăm).
+            <div class="mt-4 mb-2 flex justify-center">
+                <svg width="280" height="300" viewBox="0 0 280 300" class="svg-chart bg-white p-2 rounded border border-gray-300">
+                    <!-- Definitions for patterns -->
+                    <defs>
+                        <pattern id="diagonalHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="8" stroke="#9ca3af" stroke-width="1" />
+                        </pattern>
+                    </defs>
+                    <!-- Axes -->
+                    <!-- Y axis -->
+                    <line class="axis" x1="40" y1="260" x2="40" y2="20" />
+                    <polygon points="36,25 44,25 40,15" fill="black" />
+                    <!-- X axis -->
+                    <line class="axis" x1="20" y1="240" x2="260" y2="240" />
+                    <polygon points="255,236 255,244 265,240" fill="black" />
+                    
+                    <!-- Labels -->
+                    <text x="25" y="255">O</text>
+                    <text x="260" y="255">x</text>
+                    <text x="20" y="25">y</text>
+                    
+                    <!-- X Ticks -->
+                    <text x="100" y="255" text-anchor="middle">1</text>
+                    <text x="200" y="255" text-anchor="middle">3</text>
+                    
+                    <!-- Y Ticks -->
+                    <text x="30" y="205" text-anchor="end">2</text>
+                    <text x="30" y="55" text-anchor="end">8</text>
+                    
+                    <!-- Dashed lines -->
+                    <line class="dashed" x1="40" y1="200" x2="100" y2="200" />
+                    <line class="dashed" x1="100" y1="240" x2="100" y2="200" />
+                    <line class="dashed" x1="40" y1="50" x2="200" y2="50" />
+                    <line class="dashed" x1="200" y1="240" x2="200" y2="50" />
+                    
+                    <!-- Shaded Area (cánh buồm) -->
+                    <path class="area" d="M100 200 L200 200 L200 50 Q160 140 100 200 Z" />
+                    
+                    <!-- The Curve y = 2^x -->
+                    <path class="curve" d="M20 230 Q 70 215 100 200 Q 150 150 200 50 Q 210 20 215 0" />
+                    
+                    <!-- Curve Label -->
+                    <text x="70" y="110" style="font-style: italic;">y = 2<tspan dy="-5" font-size="10">x</tspan></text>
+                    
+                    <!-- Bottom line of area -->
+                    <line x1="100" y1="200" x2="200" y2="200" stroke="#000" stroke-width="1.5"/>
+                    <!-- Right line of area -->
+                    <line x1="200" y1="200" x2="200" y2="50" stroke="#000" stroke-width="1.5"/>
+                    
+                    <!-- Points -->
+                    <circle cx="40" cy="240" r="2" fill="black" />
+                    <circle cx="100" cy="200" r="3" fill="blue" />
+                    <circle cx="200" cy="50" r="3" fill="blue" />
+                    <circle cx="200" cy="200" r="3" fill="blue" />
+                    <circle cx="100" cy="240" r="2" fill="blue" />
+                    <circle cx="200" cy="240" r="2" fill="blue" />
+                    <circle cx="40" cy="200" r="2" fill="black" />
+                    <circle cx="40" cy="50" r="2" fill="black" />
+                </svg>
+            </div>`,
+            correct: ["4.66", "4,66"],
+            solution: "Từ đồ thị, hình phẳng cánh buồm được giới hạn bởi $y = 2^x$, đường thẳng $y = 2$, và hai đường thẳng $x = 1, x = 3$.<br>Diện tích $S = \\int_{1}^{3} (2^x - 2) dx = \\left[ \\frac{2^x}{\\ln 2} - 2x \\right]_{1}^{3} = \\left( \\frac{8}{\\ln 2} - 6 \\right) - \\left( \\frac{2}{\\ln 2} - 2 \\right) = \\frac{6}{\\ln 2} - 4$.<br>Bấm máy tính: $S \\approx 8,656 - 4 = 4,656 \\approx 4,66$. Đáp án: 4,66."
+        },
+        {
+            id: 3,
+            text: "Lớp 12A có 30 học sinh, trong đó có 17 bạn nữ còn lại là nam. Có 3 bạn tên An, trong đó có 1 bạn nữ và 2 bạn nam. Thầy giáo gọi ngẫu nhiên 1 bạn lên bảng. Tính xác suất để bạn được gọi tên An, với điều kiện bạn đó là nam. (Kết quả làm tròn đến hàng phần trăm)",
+            correct: ["0.15", "0,15"],
+            solution: "Số học sinh nam là $30 - 17 = 13$ bạn.<br>Trong số các bạn nam, số bạn tên An là 2 bạn.<br>Xác suất để bạn được gọi tên An với điều kiện (biết trước) bạn đó là nam: $P = \\frac{2}{13} \\approx 0,1538 \\approx 0,15$. Đáp án: 0,15."
+        },
+        {
+            id: 4,
+            text: "Tính diện tích hình phẳng giới hạn bởi đồ thị của các hàm số: $y=x^{3}-x$, $y=2x$ và các đường thẳng $x=1$; $x=-1$.",
+            correct: ["2.5", "2,5"],
+            solution: "Xét phương trình hoành độ giao điểm: $x^3 - x = 2x \\Leftrightarrow x^3 - 3x = 0 \\Leftrightarrow x = 0$ hoặc $x = \\pm \\sqrt{3}$.<br>Trong đoạn $[-1; 1]$, chỉ có nghiệm $x=0$.<br>Diện tích $S = \\int_{-1}^{1} |(x^3-x) - 2x| dx = \\int_{-1}^{1} |x^3-3x| dx = \\int_{-1}^{0} (x^3-3x)dx - \\int_{0}^{1} (x^3-3x)dx$.<br>$= \\left[\\frac{x^4}{4} - \\frac{3x^2}{2}\\right]_{-1}^{0} - \\left[\\frac{x^4}{4} - \\frac{3x^2}{2}\\right]_{0}^{1} = -\\left(\\frac{1}{4} - \\frac{3}{2}\\right) - \\left(\\frac{1}{4} - \\frac{3}{2}\\right) = \\frac{5}{4} + \\frac{5}{4} = \\frac{10}{4} = 2,5$. Đáp án: 2,5."
+        },
+        {
+            id: 5,
+            text: "Khi đặt hệ tọa độ Oxyz vào không gian với đơn vị trên trục tính theo kilômét, không gian phủ sóng điện thoại có dạng một hình cầu (S) có phương trình: $x^{2}+y^{2}+z^{2}-2x-4y-6z+5=0$. Khoảng cách xa nhất giữa hai vùng phủ sóng là bao nhiêu kilômét?",
+            correct: ["6"],
+            solution: "Khoảng cách xa nhất giữa hai điểm trong một hình cầu chính là độ dài đường kính của hình cầu đó.<br>Mặt cầu (S) có tâm $I(1; 2; 3)$ và bán kính $R = \\sqrt{1^2 + 2^2 + 3^2 - 5} = \\sqrt{14 - 5} = \\sqrt{9} = 3$ (km).<br>Đường kính $d = 2R = 2 \\times 3 = 6$ (km). Đáp án: 6."
+        },
+        {
+            id: 6,
+            text: "Một hộp đựng 9 viên bi xanh và 7 viên bi đỏ. Lần lượt lấy ngẫu nhiên ra 2 bi, mỗi lần lấy 1 bi không hoàn lại. Tính xác suất để bi thứ 2 màu xanh nếu biết bi thứ nhất màu đỏ?",
+            correct: ["0.6", "0,6"],
+            solution: "Ban đầu hộp có $9+7=16$ viên bi. Lấy lần 1 ra 1 viên màu đỏ, hộp còn lại 15 viên (trong đó có 9 xanh và 6 đỏ).<br>Xác suất để bi thứ 2 lấy ra màu xanh (với điều kiện hộp đang có 9 xanh, tổng 15 viên) là: $P = \\frac{9}{15} = \\frac{3}{5} = 0,6$. Đáp án: 0,6."
+        }
+    ]
+};
+
+// ================= RENDER FUNCTIONS =================
+
+function renderPart1() {
+    const container = document.getElementById('part1-container');
+    let html = '';
+    
+    quizData.part1.forEach((q, index) => {
+        html += `
+        <div class="question-card" id="p1-q${q.id}-card">
+            <div class="flex items-start">
+                <span class="font-bold text-gray-800 mr-2 min-w-[60px]">Câu ${index + 1}:</span>
+                <div class="text-gray-800">${q.text}</div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4 ml-2 md:ml-16">
+                ${q.options.map((opt, i) => `
+                    <div class="flex items-center p-2 rounded hover:bg-gray-50 border border-transparent transition">
+                        <input type="radio" name="p1_q${q.id}" value="${i}" id="p1_q${q.id}_opt${i}" class="radio-custom w-5 h-5 text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer">
+                        <label for="p1_q${q.id}_opt${i}" class="ml-3 text-gray-700 cursor-pointer w-full flex"><span class="font-semibold mr-2">${String.fromCharCode(65+i)}.</span> <div>${opt}</div></label>
+                    </div>
+                `).join('')}
+            </div>
+            <span id="p1-q${q.id}-badge" class="status-badge mt-3 inline-block"></span>
+            <div id="p1-q${q.id}-solution" class="solution-box mt-4">
+                <strong>Lời giải:</strong> ${q.solution}
+            </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+}
+
+function renderPart2() {
+    const container = document.getElementById('part2-container');
+    let html = '';
+    
+    quizData.part2.forEach((q, index) => {
+        html += `
+        <div class="question-card" id="p2-q${q.id}-card">
+            <div class="flex items-start mb-4">
+                <span class="font-bold text-gray-800 mr-2 min-w-[60px]">Câu ${index + 1}:</span>
+                <div class="text-gray-800">${q.text}</div>
+            </div>
+            <div class="ml-0 md:ml-16 overflow-x-auto">
+                <table class="w-full tf-table border-collapse bg-white">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="w-3/4 text-left">Phát biểu</th>
+                            <th class="w-[12.5%]">Đúng</th>
+                            <th class="w-[12.5%]">Sai</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${q.items.map((item, i) => `
+                            <tr class="hover:bg-gray-50 transition">
+                                <td class="text-left font-medium text-gray-700">${item.text}</td>
+                                <td><input type="radio" name="p2_q${q.id}_i${item.id}" value="D" class="w-5 h-5 cursor-pointer accent-blue-600"></td>
+                                <td><input type="radio" name="p2_q${q.id}_i${item.id}" value="S" class="w-5 h-5 cursor-pointer accent-blue-600"></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+            <span id="p2-q${q.id}-badge" class="status-badge mt-3 inline-block"></span>
+            <div id="p2-q${q.id}-solution" class="solution-box mt-4">
+                <strong>Lời giải chi tiết:</strong><br/> ${q.solution}
+            </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+}
+
+function renderPart3() {
+    const container = document.getElementById('part3-container');
+    let html = '';
+    
+    quizData.part3.forEach((q, index) => {
+        html += `
+        <div class="question-card" id="p3-q${q.id}-card">
+            <div class="flex items-start">
+                <span class="font-bold text-gray-800 mr-2 min-w-[60px]">Câu ${index + 1}:</span>
+                <div class="text-gray-800 w-full">${q.text}</div>
+            </div>
+            <div class="mt-4 ml-0 md:ml-16 flex items-center">
+                <label class="font-semibold text-gray-700 mr-3">Đáp án của bạn:</label>
+                <input type="text" id="p3_q${q.id}_input" class="border-2 border-gray-300 rounded-lg px-4 py-2 w-48 text-center text-lg font-bold text-blue-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 transition" placeholder="Nhập số...">
+            </div>
+            <span id="p3-q${q.id}-badge" class="status-badge mt-3 inline-block"></span>
+            <div id="p3-q${q.id}-solution" class="solution-box mt-4">
+                <strong>Lời giải chi tiết:</strong><br/> ${q.solution}
+            </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+}
+
+// ================= SCORING LOGIC =================
+function submitQuiz() {
+    let totalScore = 0;
+
+    // PART 1 (0.25 points per correct)
+    quizData.part1.forEach(q => {
+        const selected = document.querySelector(`input[name="p1_q${q.id}"]:checked`);
+        const card = document.getElementById(`p1-q${q.id}-card`);
+        const badge = document.getElementById(`p1-q${q.id}-badge`);
+        const solution = document.getElementById(`p1-q${q.id}-solution`);
+        
+        let earned = 0;
+        if (selected && parseInt(selected.value) === q.correct) {
+            earned = 0.25;
+            totalScore += earned;
+            card.classList.add('correct-bg');
+            badge.textContent = `Đúng (+0.25 điểm)`;
+            badge.className = 'status-badge bg-green-100 text-green-800 border border-green-300';
+        } else {
+            card.classList.add('wrong-bg');
+            badge.textContent = selected ? `Sai (0 điểm)` : `Chưa làm (0 điểm)`;
+            badge.className = 'status-badge bg-red-100 text-red-800 border border-red-300';
+        }
+        badge.style.display = 'inline-block';
+        solution.style.display = 'block';
+        
+        // Highlight correct radio
+        const correctLabel = document.querySelector(`label[for="p1_q${q.id}_opt${q.correct}"]`);
+        correctLabel.innerHTML = correctLabel.innerHTML + ` <span class="text-green-600 font-bold ml-2">✓ Đáp án đúng</span>`;
+    });
+
+    // PART 2 (1.0 for 4, 0.5 for 3, 0.25 for 2, 0.1 for 1)
+    quizData.part2.forEach(q => {
+        const card = document.getElementById(`p2-q${q.id}-card`);
+        const badge = document.getElementById(`p2-q${q.id}-badge`);
+        const solution = document.getElementById(`p2-q${q.id}-solution`);
+        
+        let correctCount = 0;
+        q.items.forEach(item => {
+            const selected = document.querySelector(`input[name="p2_q${q.id}_i${item.id}"]:checked`);
+            if (selected && selected.value === item.correct) {
+                correctCount++;
+            }
+        });
+
+        let earned = 0;
+        if (correctCount === 4) earned = 1.0;
+        else if (correctCount === 3) earned = 0.5;
+        else if (correctCount === 2) earned = 0.25;
+        else if (correctCount === 1) earned = 0.1;
+        
+        totalScore += earned;
+        
+        if (correctCount === 4) {
+            card.classList.add('correct-bg');
+            badge.textContent = `Đúng tuyệt đối 4 ý (+1.0 điểm)`;
+            badge.className = 'status-badge bg-green-100 text-green-800 border border-green-300';
+        } else if (correctCount > 0) {
+            badge.textContent = `Đúng ${correctCount}/4 ý (+${earned} điểm)`;
+            badge.className = 'status-badge bg-yellow-100 text-yellow-800 border border-yellow-300';
+        } else {
+            card.classList.add('wrong-bg');
+            badge.textContent = `Sai toàn bộ / Chưa làm (0 điểm)`;
+            badge.className = 'status-badge bg-red-100 text-red-800 border border-red-300';
+        }
+        
+        badge.style.display = 'inline-block';
+        solution.style.display = 'block';
+    });
+
+    // PART 3 (0.5 points per correct)
+    quizData.part3.forEach(q => {
+        const inputObj = document.getElementById(`p3_q${q.id}_input`);
+        let val = inputObj.value.trim().replace(/\s/g, '');
+        const card = document.getElementById(`p3-q${q.id}-card`);
+        const badge = document.getElementById(`p3-q${q.id}-badge`);
+        const solution = document.getElementById(`p3-q${q.id}-solution`);
+        
+        // Remove trailing commas/dots if any user mistake
+        if (val.endsWith(',') || val.endsWith('.')) val = val.slice(0, -1);
+
+        let earned = 0;
+        if (q.correct.includes(val)) {
+            earned = 0.5;
+            totalScore += earned;
+            card.classList.add('correct-bg');
+            badge.textContent = `Đúng (+0.5 điểm)`;
+            badge.className = 'status-badge bg-green-100 text-green-800 border border-green-300';
+        } else {
+            card.classList.add('wrong-bg');
+            badge.textContent = val === '' ? `Chưa làm (0 điểm)` : `Sai (0 điểm)`;
+            badge.className = 'status-badge bg-red-100 text-red-800 border border-red-300';
+        }
+        
+        badge.style.display = 'inline-block';
+        solution.style.display = 'block';
+        inputObj.disabled = true;
+    });
+
+    // Finalize
+    document.getElementById('total-score').innerText = totalScore.toString().replace('.', ',');
+    const displayObj = document.getElementById('score-display');
+    displayObj.classList.remove('hidden');
+    displayObj.scrollIntoView({ behavior: 'smooth' });
+    
+    // Disable all inputs
+    const inputs = document.querySelectorAll('input');
+    inputs.forEach(input => input.disabled = true);
+    
+    // Hide submit btn
+    document.getElementById('submit-btn').style.display = 'none';
+
+    // Rerender MathJax for solutions
+    if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise();
+    }
+}
+
+// Initialize
+window.onload = function() {
+    renderPart1();
+    renderPart2();
+    renderPart3();
+    // Render initial math formulas
+    if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise();
+    }
+};
+
+</script>
+</body>
+</html>
